@@ -11,7 +11,7 @@ readme = "README.md"
 
 [dependencies]
 neotales-vaults-core = { path = "../core", version = "=0.0.0-alpha.0" }
-neotales-keepass = "=0.0.0-alpha.1"
+neotales-keepass = "=0.0.0-alpha.2"
 fs2 = "0.4"
 sha2 = "0.10"
 tempfile = "3"

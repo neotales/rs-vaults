@@ -248,7 +248,10 @@ impl AgeSqliteDriver {
                 .map_err(|_| provider("vault initialization failed"))?;
             match temp.persist_noclobber(&self.path) {
                 Ok(_) => {}
-                Err(e) if e.error.kind() == std::io::ErrorKind::AlreadyExists => {}
+                Err(e)
+                    if e.error.kind() == std::io::ErrorKind::AlreadyExists
+                        || (e.error.kind() == std::io::ErrorKind::PermissionDenied
+                            && self.path.exists()) => {}
                 Err(_) => return Err(provider("vault file could not be created")),
             }
         }
@@ -257,14 +260,26 @@ impl AgeSqliteDriver {
         } else {
             OpenFlags::SQLITE_OPEN_READ_ONLY
         };
-        let db = Connection::open_with_flags(&self.path, flags).map_err(|e| {
-            if !create && !self.path.exists() {
-                Error::new(ErrorKind::NotFound, "vault file not found")
-            } else {
-                let _ = e;
-                provider("vault database could not be opened")
+        let mut db = None;
+        for attempt in 0..20 {
+            match Connection::open_with_flags(&self.path, flags) {
+                Ok(conn) => {
+                    db = Some(conn);
+                    break;
+                }
+                Err(_) if attempt < 19 && (create || self.path.exists()) => {
+                    std::thread::sleep(Duration::from_millis(25));
+                }
+                Err(e) => {
+                    if !create && !self.path.exists() {
+                        return Err(Error::new(ErrorKind::NotFound, "vault file not found"));
+                    }
+                    let _ = e;
+                    return Err(provider("vault database could not be opened"));
+                }
             }
-        })?;
+        }
+        let db = db.ok_or_else(|| provider("vault database could not be opened"))?;
         db.busy_timeout(Duration::from_secs(5))
             .map_err(|_| provider("database configuration failed"))?;
         let app_id: i64 = db
@@ -597,6 +612,8 @@ impl Driver for AgeSqliteDriver {
             )
             .map_err(|_| provider("resource read failed"))?;
         if exists {
+            drop(tx);
+            drop(db);
             return self.read_value(Kind::Secret, vault, name, &GetOptions::default());
         }
         // A stale latest pointer still denotes a previously existing resource.

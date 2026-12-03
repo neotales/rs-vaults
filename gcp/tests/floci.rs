@@ -107,7 +107,7 @@ fn provisioned_secret_versions_round_trip() {
                 tonic::codegen::http::uri::PathAndQuery::from_static(
                     "/google.cloud.secretmanager.v1.SecretManagerService/CreateSecret",
                 ),
-                tonic::codec::ProstCodec::default(),
+                tonic_prost::ProstCodec::default(),
             )
             .await
             .unwrap();

@@ -313,7 +313,7 @@ impl Driver for GcpDriver {
                     tonic::codegen::http::uri::PathAndQuery::from_static(
                         "/google.cloud.secretmanager.v1.SecretManagerService/CreateSecret",
                     ),
-                    tonic::codec::ProstCodec::default(),
+                    tonic_prost::ProstCodec::default(),
                 )
                 .await;
             match result {
@@ -370,7 +370,7 @@ impl Driver for GcpDriver {
                         tonic::codegen::http::uri::PathAndQuery::from_static(
                             "/google.cloud.secretmanager.v1.SecretManagerService/ListSecrets",
                         ),
-                        tonic::codec::ProstCodec::default(),
+                        tonic_prost::ProstCodec::default(),
                     )
                     .await
                     .map_err(|e| status(e, false))?
@@ -449,7 +449,7 @@ impl Driver for GcpDriver {
                         tonic::codegen::http::uri::PathAndQuery::from_static(
                             "/google.cloud.secretmanager.v1.SecretManagerService/DeleteSecret",
                         ),
-                        tonic::codec::ProstCodec::default(),
+                        tonic_prost::ProstCodec::default(),
                     )
                     .await
                     .map_err(|e| status(e, true))?
@@ -464,7 +464,7 @@ impl Driver for GcpDriver {
                     .unary(
                         request,
                         tonic::codegen::http::uri::PathAndQuery::from_static(path),
-                        tonic::codec::ProstCodec::default(),
+                        tonic_prost::ProstCodec::default(),
                     )
                     .await
                     .map_err(|e| status(e, true))?
@@ -512,7 +512,7 @@ impl Driver for GcpDriver {
                     tonic::codegen::http::uri::PathAndQuery::from_static(
                         "/google.cloud.secretmanager.v1.SecretManagerService/AccessSecretVersion",
                     ),
-                    tonic::codec::ProstCodec::default(),
+                    tonic_prost::ProstCodec::default(),
                 )
                 .await
                 .map_err(|e| status(e, false))?
@@ -582,7 +582,7 @@ impl Driver for GcpDriver {
                     tonic::codegen::http::uri::PathAndQuery::from_static(
                         "/google.cloud.secretmanager.v1.SecretManagerService/AddSecretVersion",
                     ),
-                    tonic::codec::ProstCodec::default(),
+                    tonic_prost::ProstCodec::default(),
                 )
                 .await
                 .map_err(|e| status(e, true))?

@@ -150,11 +150,10 @@ fn register(base: &str, mail: Option<&str>) {
         &user_key,
     );
     let asymmetric = if mail.is_some() {
-        let private = rsa::RsaPrivateKey::new(&mut rand::rngs::OsRng, 2048).unwrap();
+        let mut rng = getrandom_v04::rand_core::UnwrapErr(getrandom_v04::SysRng);
+        let private = rsa::PrivateKey::new(&mut rng, 2048).unwrap();
         let private_der = private.to_pkcs8_der().unwrap();
-        let public_der = rsa::RsaPublicKey::from(&private)
-            .to_public_key_der()
-            .unwrap();
+        let public_der = private.to_public_key().to_public_key_der().unwrap();
         Some(json!({
             "publicKey": STANDARD.encode(public_der.as_ref()),
             "encryptedPrivateKey": encstring(&user_key[..32], &user_key[32..], private_der.as_bytes()),

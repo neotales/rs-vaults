@@ -25,7 +25,19 @@ all-features = true
 version = 2
 yanked = "deny"
 unmaintained = "transitive"
-ignore = []
+ignore = [
+  # testcontainers 0.28.0 is the newest release and depends on
+  # astral-tokio-tar, which Astral deprecated in November 2026. This is a
+  # dev-dependency of vaultwarden container tests. Delete when testcontainers
+  # moves off it.
+  { id = "RUSTSEC-2026-0440", reason = "astral-tokio-tar is a dev-only dependency of testcontainers 0.28.0, the newest release" },
+  # keyring 3.6.3 on Linux depends on zbus 4.4.0, which pulls unmaintained
+  # zvariant / zbus_names / zvariant_derive 4.x with no safe 4.x upgrade.
+  # Delete when keyring updates to a zbus line that drops these advisories.
+  { id = "RUSTSEC-2026-0370", reason = "transitive via keyring 3.6.3 / zbus 4.4.0 on Linux; no safe upgrade without keyring major migration" },
+  { id = "RUSTSEC-2026-0371", reason = "transitive via keyring 3.6.3 / zbus 4.4.0 on Linux; no safe upgrade without keyring major migration" },
+  { id = "RUSTSEC-2026-0372", reason = "transitive via keyring 3.6.3 / zbus 4.4.0 on Linux; no safe upgrade without keyring major migration" },
+]
 
 [licenses]
 allow = [
@@ -35,6 +47,8 @@ allow = [
   "ISC",
   "Unicode-3.0",
   "Zlib",
+  # webpki-roots ships the CA bundle under this permissive data licence.
+  "CDLA-Permissive-2.0",
 ]
 
 [bans]
