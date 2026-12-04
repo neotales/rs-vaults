@@ -11,12 +11,12 @@ readme = "README.md"
 
 [dependencies]
 neotales-vaults-core = { path = "../core", version = "=0.0.0-alpha.0" }
-neotales-age = "=0.0.0-alpha.3"
+neotales-age = "=0.0.0-alpha.4"
 rusqlite = { version = "0.43", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 uuid = { version = "1", features = ["v7"] }
-zeroize = { version = "1.9", features = ["derive"] }
+zeroize = { version = "1.9.2", features = ["derive"] }
 tempfile = "3"
 time = { version = "0.3", features = ["parsing"] }
 

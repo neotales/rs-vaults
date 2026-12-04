@@ -129,7 +129,7 @@ impl LocalCrypto {
             .map_err(|_| err(ErrorKind::Provider, "random number generation failed"))?;
         let ciphertext = cipher
             .encrypt(
-                Nonce::from_slice(&nonce),
+                (&nonce).into(),
                 Payload {
                     msg: value.expose(),
                     aad: &aad,
@@ -164,6 +164,8 @@ impl LocalCrypto {
         if nonce.len() != 12 {
             return Err(err(ErrorKind::InvalidInput, "invalid encrypted envelope"));
         }
+        let nonce = Nonce::try_from(nonce.as_slice())
+            .map_err(|_| err(ErrorKind::InvalidInput, "invalid encrypted envelope"))?;
         let ciphertext = STANDARD
             .decode(envelope.ciphertext)
             .map_err(|_| err(ErrorKind::InvalidInput, "invalid encrypted envelope"))?;
@@ -173,7 +175,7 @@ impl LocalCrypto {
         let plain = self
             .cipher()?
             .decrypt(
-                Nonce::from_slice(&nonce),
+                &nonce,
                 Payload {
                     msg: &ciphertext,
                     aad: &aad,

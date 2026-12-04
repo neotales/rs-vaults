@@ -13,22 +13,21 @@ readme = "README.md"
 neotales-vaults-core = { path = "../core", version = "=0.0.0-alpha.0" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-url = "2"
+url = "2.5.9"
 uuid = "1"
 wait-timeout = "0.2"
-zeroize = { version = "1.9", features = ["derive"] }
-base64 = "0.22"
+zeroize = { version = "1.9.2", features = ["derive"] }
+base64 = "0.23"
 fs2 = "0.4"
 
 [dev-dependencies]
 tempfile = "3"
 testcontainers = { version = "=0.28.0", features = ["blocking"] }
 ureq = "3.5"
-aes = "0.8"
-cbc = { version = "0.1", features = ["alloc"] }
-hmac = "0.12"
-sha2 = "0.10"
-pbkdf2 = "0.12"
-getrandom = "0.3"
-getrandom_v04 = { package = "getrandom", version = "0.4", features = ["sys_rng"] }
+aes = "0.9.4"
+cbc = { version = "0.2.1", features = ["alloc"] }
+hmac = "0.13.0"
+sha2 = "0.11"
+pbkdf2 = "0.13.0"
+getrandom = { version = "0.4", features = ["sys_rng"] }
 rsa = "0.10"

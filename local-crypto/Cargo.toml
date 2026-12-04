@@ -11,11 +11,11 @@ readme = "README.md"
 
 [dependencies]
 neotales-vaults-core = { path = "../core", version = "=0.0.0-alpha.0" }
-aes-gcm = { version = "0.10", features = ["zeroize"] }
-aes = { version = "0.8", features = ["zeroize"] }
-base64 = "0.22"
-getrandom = "0.3"
+aes-gcm = { version = "0.11", features = ["zeroize"] }
+aes = { version = "0.9.4", features = ["zeroize"] }
+base64 = "0.23"
+getrandom = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tempfile = "3"
-zeroize = "1.9"
+zeroize = "1.9.2"

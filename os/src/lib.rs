@@ -45,7 +45,11 @@ impl OsDriver {
             hash.update((part.len() as u64).to_be_bytes());
             hash.update(part.as_bytes());
         }
-        Ok(format!("{:x}", hash.finalize()))
+        let mut hex = String::with_capacity(64);
+        for byte in hash.finalize() {
+            let _ = std::fmt::Write::write_fmt(&mut hex, format_args!("{byte:02x}"));
+        }
+        Ok(hex)
     }
 }
 

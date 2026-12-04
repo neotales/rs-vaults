@@ -3,8 +3,8 @@
 
 use aes::Aes256;
 use base64::{Engine, engine::general_purpose::STANDARD};
-use cbc::cipher::{BlockEncryptMut, KeyIvInit, block_padding::Pkcs7};
-use hmac::{Hmac, Mac};
+use cbc::cipher::{BlockModeEncrypt, KeyIvInit, block_padding::Pkcs7};
+use hmac::{Hmac, KeyInit, Mac};
 use neotales_vaults_core::{Client, RemoveOptions, SecretValue};
 use neotales_vaults_vaultwarden::{Config, VaultwardenDriver};
 use rsa::pkcs8::{EncodePrivateKey, EncodePublicKey};
@@ -79,7 +79,7 @@ fn encstring(enc: &[u8], mac_key: &[u8], plaintext: &[u8]) -> String {
     getrandom::fill(&mut iv).unwrap();
     let ciphertext = cbc::Encryptor::<Aes256>::new_from_slices(enc, &iv)
         .unwrap()
-        .encrypt_padded_vec_mut::<Pkcs7>(plaintext);
+        .encrypt_padded_vec::<Pkcs7>(plaintext);
     let mut mac = Hmac::<Sha256>::new_from_slice(mac_key).unwrap();
     mac.update(&iv);
     mac.update(&ciphertext);
@@ -150,7 +150,7 @@ fn register(base: &str, mail: Option<&str>) {
         &user_key,
     );
     let asymmetric = if mail.is_some() {
-        let mut rng = getrandom_v04::rand_core::UnwrapErr(getrandom_v04::SysRng);
+        let mut rng = getrandom::rand_core::UnwrapErr(getrandom::SysRng);
         let private = rsa::PrivateKey::new(&mut rng, 2048).unwrap();
         let private_der = private.to_pkcs8_der().unwrap();
         let public_der = private.to_public_key().to_public_key_der().unwrap();

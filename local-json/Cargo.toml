@@ -12,14 +12,14 @@ readme = "README.md"
 [dependencies]
 neotales-vaults-core = { path = "../core", version = "=0.0.0-alpha.0" }
 neotales-vaults-local-crypto = { path = "../local-crypto", version = "=0.0.0-alpha.0" }
-base64 = "0.22"
+base64 = "0.23"
 fs2 = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tempfile = "3"
 time = { version = "0.3", features = ["parsing"] }
 uuid = { version = "1", features = ["v7"] }
-zeroize = { version = "1.9", features = ["derive"] }
+zeroize = { version = "1.9.2", features = ["derive"] }
 
 [dev-dependencies]
 tempfile = "3"
