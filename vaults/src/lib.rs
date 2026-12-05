@@ -6,7 +6,10 @@ use core::{
     Key, ResourceKind, Response, Result, SecretValue, VaultUri,
 };
 pub use neotales_vaults_core as core;
-use std::{collections::HashMap, sync::Arc};
+use std::{
+    collections::{BTreeMap, HashMap},
+    sync::Arc,
+};
 
 /// Registry of configured vaults. Registration does not contact a provider.
 #[derive(Default)]
@@ -61,6 +64,27 @@ impl Registry {
         self.clients
             .get(name)
             .ok_or_else(|| Error::new(ErrorKind::NotFound, "vault is not registered"))
+    }
+
+    /// Returns whether a vault with `name` is registered.
+    pub fn contains(&self, name: &str) -> bool {
+        self.clients.contains_key(name)
+    }
+
+    /// Returns sorted names of all registered vaults.
+    pub fn vault_names(&self) -> Vec<&str> {
+        let mut names: Vec<&str> = self.clients.keys().map(String::as_str).collect();
+        names.sort_unstable();
+        names
+    }
+
+    /// Resolves multiple `nv://` URIs into a deterministic map preserving URI order.
+    pub fn get_many_uris(&self, uris: &[String]) -> Result<BTreeMap<String, Resource>> {
+        let mut out = BTreeMap::new();
+        for uri in uris {
+            out.insert(uri.clone(), self.get_uri(uri)?);
+        }
+        Ok(out)
     }
 
     /// Resolves and reads a URI, optionally ensuring a generated secret exists.
@@ -141,4 +165,96 @@ fn generation_query(params: &[(String, String)]) -> Result<(bool, GenerationOpti
     }
     options.validate().map_err(|_| invalid())?;
     Ok((ensure, options))
+}
+
+#[cfg(test)]
+mod tests {
+    use self::core::{Capability, Metadata, RemoveOptions};
+    use super::*;
+    use std::sync::RwLock;
+
+    #[derive(Default)]
+    struct MemDriver {
+        data: RwLock<BTreeMap<String, SecretValue>>,
+    }
+
+    impl Driver for MemDriver {
+        fn supports(&self, capability: Capability) -> bool {
+            matches!(
+                capability,
+                Capability::GetSecret
+                    | Capability::SetSecret
+                    | Capability::ListSecrets
+                    | Capability::RemoveSecret
+            )
+        }
+
+        fn get_secret(
+            &self,
+            _vault: &str,
+            name: &str,
+            _options: &GetOptions,
+        ) -> Result<Response<SecretValue>> {
+            let guard = self.data.read().unwrap();
+            let val = guard
+                .get(name)
+                .cloned()
+                .ok_or_else(|| Error::new(ErrorKind::NotFound, "not found"))?;
+            Ok(Response {
+                value: val,
+                metadata: Metadata::default(),
+            })
+        }
+
+        fn set_secret(&self, _vault: &str, name: &str, value: &SecretValue) -> Result<Metadata> {
+            self.data
+                .write()
+                .unwrap()
+                .insert(name.to_owned(), value.clone());
+            Ok(Metadata::default())
+        }
+
+        fn list_secrets(&self, _vault: &str) -> Result<Vec<String>> {
+            Ok(self.data.read().unwrap().keys().cloned().collect())
+        }
+
+        fn remove_secret(&self, _vault: &str, name: &str, _options: &RemoveOptions) -> Result<()> {
+            self.data.write().unwrap().remove(name);
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn vault_names_contains_and_get_many_uris_work() {
+        let mut reg = Registry::new();
+        reg.register_driver("zeta", Arc::new(MemDriver::default()))
+            .unwrap();
+        reg.register_driver("alpha", Arc::new(MemDriver::default()))
+            .unwrap();
+
+        assert!(reg.contains("alpha"));
+        assert!(!reg.contains("missing"));
+        assert_eq!(reg.vault_names(), vec!["alpha", "zeta"]);
+
+        reg.client("alpha")
+            .unwrap()
+            .set_secret("alpha", "DB_PASS", &SecretValue::new("s3cr3t"))
+            .unwrap();
+        reg.client("zeta")
+            .unwrap()
+            .set_secret("zeta", "API_KEY", &SecretValue::new("tok99"))
+            .unwrap();
+
+        let fetched = reg
+            .get_many_uris(&[
+                "nv://alpha/secrets/DB_PASS".to_owned(),
+                "nv://zeta/secrets/API_KEY".to_owned(),
+            ])
+            .unwrap();
+        assert_eq!(fetched.len(), 2);
+        let Resource::Secret(db) = &fetched["nv://alpha/secrets/DB_PASS"] else {
+            panic!("expected secret");
+        };
+        assert_eq!(db.value.expose(), b"s3cr3t");
+    }
 }
