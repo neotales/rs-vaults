@@ -90,6 +90,7 @@ dependencies = [
  "blake2",
  "cpufeatures 0.3.1",
  "password-hash",
+ "zeroize",
 ]
 
 [[package]]
@@ -2189,6 +2190,7 @@ dependencies = [
  "pkcs8",
  "shake",
  "signature",
+ "zeroize",
 ]
 
 [[package]]
@@ -2268,9 +2270,9 @@ dependencies = [
 
 [[package]]
 name = "neotales-keepass"
-version = "0.0.0-alpha.3"
+version = "0.0.0-alpha.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a7177ae916cde574bf04b26ef77b6c45c26b2e072b524d03b48e87f28ca1eeb4"
+checksum = "5e013499a25fdbf8d3f1817005bd96152eed9dfba5bf762c56e3bcbbd5a003f8"
 dependencies = [
  "aes 0.9.4",
  "argon2",
@@ -2292,22 +2294,22 @@ dependencies = [
 
 [[package]]
 name = "neotales-resilience"
-version = "0.0.0-alpha.1"
+version = "0.0.0-alpha.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6111cc6cf28d52d4ab39de41e6ddc6000dc3e8a6dbde4e2d8ef12bc15d631eaa"
+checksum = "10970181ef1cf83620cbe851ecdae8a35046a0b45ab3bac6aa75723bc4667425"
 dependencies = [
  "neotales-retry",
 ]
 
 [[package]]
 name = "neotales-retry"
-version = "0.0.0-alpha.1"
+version = "0.0.0-alpha.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1f5a675dd747f29e4fefe23398d0bfa44e6ae692bccdccc7dc91781e5f967d58"
+checksum = "620c549f75d1c9fe0494f69cc228db787cd255383cd30a71eecfbf989531c9db"
 
 [[package]]
 name = "neotales-vaults"
-version = "0.0.0-alpha.1"
+version = "0.0.0-alpha.2"
 dependencies = [
  "aes 0.9.4",
  "aes-gcm",
@@ -2350,9 +2352,9 @@ dependencies = [
 
 [[package]]
 name = "neotales-x509"
-version = "0.0.0-alpha.4"
+version = "0.0.0-alpha.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "119b760cb4de740f7a29cfe68b2697f03f86719a4818fbd878641d29a0e0876c"
+checksum = "5aa76c4c828323bf5c4ed8411bc8b5cfea6057554644ac269ba2878129932b7f"
 dependencies = [
  "aes 0.9.4",
  "base64 0.23.1",
@@ -2951,9 +2953,9 @@ dependencies = [
 
 [[package]]
 name = "rcgen"
-version = "0.14.10"
+version = "0.14.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8774e05a7d0de114588e6a28fe7e71694b82614ed569d86d8b389dfbc98b8ad8"
+checksum = "583c44c2a24fa99b42f798a62fb22a13ec819d1d381d58a424453ebfda8e724e"
 dependencies = [
  "pem",
  "ring",

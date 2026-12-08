@@ -1,6 +1,6 @@
 [package]
 name = "neotales-vaults"
-version = "0.0.0-alpha.1"
+version = "0.0.0-alpha.2"
 edition = "2024"
 rust-version = "1.100"
 authors = ["x0craft"]
@@ -101,8 +101,8 @@ all = ["local", "crypto", "http", "azure-cli", "aws-cli", "vaultwarden", "cloud"
 
 [dependencies]
 # Core dependencies (always enabled, no provider dependencies)
-neotales-retry = "=0.0.0-alpha.1"
-neotales-resilience = "=0.0.0-alpha.1"
+neotales-retry = "=0.0.0-alpha.2"
+neotales-resilience = "=0.0.0-alpha.2"
 metrics = "0.24"
 tracing = "0.1"
 percent-encoding = "2"
@@ -112,16 +112,16 @@ getrandom = "0.4"
 # Optional provider dependencies (strictly gated by features above)
 neotales-age = { version = "=0.0.0-alpha.5", optional = true }
 neotales-exec = { version = "=0.0.0-alpha.3", optional = true }
-neotales-keepass = { version = "=0.0.0-alpha.3", optional = true }
-neotales-x509 = { version = "=0.0.0-alpha.4", optional = true }
+neotales-keepass = { version = "=0.0.0-alpha.5", optional = true }
+neotales-x509 = { version = "=0.0.0-alpha.5", optional = true }
 aes = { version = "0.9.4", features = ["zeroize"], optional = true }
 aes-gcm = { version = "0.11", features = ["zeroize"], optional = true }
 base64 = { version = "0.23", optional = true }
 crc32c = { version = "0.6", optional = true }
 fs2 = { version = "0.4", optional = true }
-hmac = { version = "0.13.0", optional = true }
+hmac = { version = "0.13.0", features = ["zeroize"], optional = true }
 prost = { version = "0.14", optional = true }
-rcgen = { version = "0.14.10", features = ["zeroize"], optional = true }
+rcgen = { version = "0.14.12", features = ["zeroize"], optional = true }
 rusqlite = { version = "0.43", features = ["bundled"], optional = true }
 serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1.0.157", optional = true }
