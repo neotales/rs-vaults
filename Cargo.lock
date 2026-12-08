@@ -2222,9 +2222,9 @@ dependencies = [
 
 [[package]]
 name = "neotales-age"
-version = "0.0.0-alpha.5"
+version = "0.0.0-alpha.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dde1f71d2bfab354e78f301430149db8a5c2b13fdf9878338ef82b64fff9e6a1"
+checksum = "db135cfd3973f65395e21fd7d758c53dcebb06787ffc7a01a0c3b9160543a421"
 dependencies = [
  "aes 0.9.4",
  "base64 0.23.1",
@@ -2270,9 +2270,9 @@ dependencies = [
 
 [[package]]
 name = "neotales-keepass"
-version = "0.0.0-alpha.5"
+version = "0.0.0-alpha.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5e013499a25fdbf8d3f1817005bd96152eed9dfba5bf762c56e3bcbbd5a003f8"
+checksum = "dd32843b198f51c32be94456593b33339b2468a27803357788c2a39d4cba4c3b"
 dependencies = [
  "aes 0.9.4",
  "argon2",
@@ -2309,7 +2309,7 @@ checksum = "620c549f75d1c9fe0494f69cc228db787cd255383cd30a71eecfbf989531c9db"
 
 [[package]]
 name = "neotales-vaults"
-version = "0.0.0-alpha.2"
+version = "0.0.0-alpha.3"
 dependencies = [
  "aes 0.9.4",
  "aes-gcm",
@@ -2352,15 +2352,16 @@ dependencies = [
 
 [[package]]
 name = "neotales-x509"
-version = "0.0.0-alpha.5"
+version = "0.0.0-alpha.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5aa76c4c828323bf5c4ed8411bc8b5cfea6057554644ac269ba2878129932b7f"
+checksum = "a74d842c34e1eb7f2df6a52198523cd51d2167d10e16c999c4baceb5360981e7"
 dependencies = [
  "aes 0.9.4",
  "base64 0.23.1",
  "blowfish",
  "ctr",
  "ed25519-dalek",
+ "getrandom 0.4.3",
  "ml-dsa",
  "p256",
  "p384",
@@ -2370,6 +2371,7 @@ dependencies = [
  "sha2 0.11.3",
  "subtle",
  "time",
+ "x509-parser",
  "zeroize",
 ]
 
