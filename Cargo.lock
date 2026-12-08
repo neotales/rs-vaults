@@ -2307,7 +2307,7 @@ checksum = "1f5a675dd747f29e4fefe23398d0bfa44e6ae692bccdccc7dc91781e5f967d58"
 
 [[package]]
 name = "neotales-vaults"
-version = "0.0.0-alpha.0"
+version = "0.0.0-alpha.1"
 dependencies = [
  "aes 0.9.4",
  "aes-gcm",
