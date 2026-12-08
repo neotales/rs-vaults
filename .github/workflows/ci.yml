@@ -1,12 +1,12 @@
 name: ci
 
-# A virtual workspace with several independently published crates.
+# Single-crate repository (`neotales-vaults`) with opt-in provider features (`default = []`).
 
 on:
   push:
     # Every branch, not only the default one: a branch filter hides a failure
-    # until the work lands. No path filter either, because a change to a README
-    # can still be the change that breaks the build.
+    # until the work lands. No path filter either, because a change to docs
+    # or README examples is tested by doctests.
     branches:
       - "**"
   pull_request:
@@ -42,19 +42,35 @@ jobs:
       - name: Format
         run: cargo fmt --all -- --check
 
-      - name: Clippy
-        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - name: Clippy (core / default empty)
+        run: cargo clippy --no-default-features --all-targets -- -D warnings
 
-      - name: Test
-        run: cargo test --workspace --all-targets --all-features
+      - name: Clippy (all features)
+        run: cargo clippy --all-targets --all-features -- -D warnings
+
+      - name: Check individual features compile cleanly
+        if: runner.os == 'Linux'
+        run: |
+          for feature in os keepass age-json age-sqlite local-crypto local-json crypto vault infisical vaultwarden azure azure-cli aws aws-cli gcp; do
+            echo "Checking --no-default-features --features $feature"
+            cargo check --no-default-features --features "$feature"
+          done
+
+      - name: Test (default empty features)
+        run: cargo test --no-default-features --all-targets
+
+      - name: Test (all features)
+        run: cargo test --all-targets --all-features
 
       - name: Doc tests
-        run: cargo test --workspace --doc --all-features
+        run: |
+          cargo test --doc --no-default-features
+          cargo test --doc --all-features
 
       - name: Documentation
         env:
           RUSTDOCFLAGS: "-D warnings"
-        run: cargo doc --workspace --all-features --no-deps
+        run: cargo doc --all-features --no-deps
 
   msrv:
     name: msrv
@@ -78,16 +94,18 @@ jobs:
           data = json.load(sys.stdin)
           members = set(data["workspace_members"])
           packages = [p for p in data["packages"] if p["id"] in members]
-          if not packages:
-              sys.exit("workspace has no packages")
-          for package in packages:
-              print("{}: {}".format(package["name"], package.get("rust_version")))
-          if any(p.get("rust_version") != "1.100" for p in packages):
-              sys.exit("all workspace packages must declare rust-version 1.100")
+          if len(packages) != 1 or packages[0]["name"] != "neotales-vaults":
+              sys.exit("expected single root package neotales-vaults")
+          pkg = packages[0]
+          print("{}: {}".format(pkg["name"], pkg.get("rust_version")))
+          if pkg.get("rust_version") != "1.100":
+              sys.exit("neotales-vaults must declare rust-version 1.100")
           '
 
       - name: Test on the minimum supported Rust version
-        run: cargo test --workspace --all-targets --all-features
+        run: |
+          cargo test --no-default-features --all-targets
+          cargo test --all-targets --all-features
 
       - name: Doc tests on the minimum Rust version
-        run: cargo test --workspace --doc --all-features
+        run: cargo test --doc --all-features

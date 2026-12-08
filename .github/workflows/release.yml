@@ -47,16 +47,20 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Clippy
-        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+        run: |
+          cargo clippy --no-default-features --all-targets -- -D warnings
+          cargo clippy --all-targets --all-features -- -D warnings
 
       - name: Test
-        run: cargo test --workspace --all-targets --all-features
+        run: |
+          cargo test --no-default-features --all-targets
+          cargo test --all-targets --all-features
 
       - name: Doc tests
-        run: cargo test --workspace --doc --all-features
+        run: cargo test --doc --all-features
 
       - name: Package without publishing
-        run: cargo publish --workspace --dry-run --locked
+        run: cargo publish --dry-run --locked
 
   version:
     name: tag matches the crate version
@@ -70,7 +74,7 @@ jobs:
         with:
           cache-key: release-version
 
-      - name: Compare the tag with every workspace package
+      - name: Compare the tag with neotales-vaults version
         env:
           TAG: ${{ github.ref_name }}
         run: |
@@ -86,14 +90,14 @@ jobs:
           ))
           members = set(metadata["workspace_members"])
           packages = [p for p in metadata["packages"] if p["id"] in members]
-          if not packages:
-              sys.exit("workspace has no packages")
+          if len(packages) != 1:
+              sys.exit(f"expected single package, found {len(packages)}")
+          package = packages[0]
           tag = os.environ["TAG"]
-          for package in packages:
-              expected = "v" + package["version"]
-              print(f"{package['name']}: {expected}")
-              if tag != expected:
-                  sys.exit(f"tag {tag} does not match {expected}")
+          expected = "v" + package["version"]
+          print(f"{package['name']}: {expected}")
+          if tag != expected:
+              sys.exit(f"tag {tag} does not match {expected}")
           PY
 
   publish:
@@ -102,12 +106,6 @@ jobs:
     needs: [check, version]
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # No GitHub environment, deliberately. The trusted publisher stored on
-    # crates.io for this organisation has an empty environment, and crates.io
-    # compares that field with the job's. Setting `environment: release` here
-    # makes the OIDC token exchange fail with no other symptom. If someone ever
-    # does set an environment name on crates.io, this job must set that exact
-    # name. See RELEASE.md.
     permissions:
       id-token: write
       contents: read
@@ -118,11 +116,6 @@ jobs:
         with:
           cache-key: release-publish
 
-      # Fails when the crate does not exist on crates.io yet, or when the
-      # trusted publisher does not match this repository, this workflow file and
-      # an empty environment. That is the intended failure: there is nothing to
-      # fall back to, and no token to widen. See RELEASE.md for the first
-      # publish.
       - name: Exchange the OIDC token for a crates.io token
         id: auth
         uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
@@ -130,4 +123,4 @@ jobs:
       - name: Publish
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
-        run: cargo publish --workspace --locked
+        run: cargo publish --locked

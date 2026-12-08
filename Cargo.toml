@@ -1,3 +1,285 @@
-[workspace]
-resolver = "3"
-members = ["core", "vaults", "os", "keepass", "age-json", "age-sqlite", "vault", "infisical", "crypto", "vaultwarden", "azure", "local-crypto", "aws", "gcp", "local-json"]
+[package]
+name = "neotales-vaults"
+version = "0.0.0-alpha.0"
+edition = "2024"
+rust-version = "1.100"
+authors = ["x0craft"]
+license = "MIT"
+description = "Unified vault interfaces, registry, and opt-in secret, key, and certificate providers"
+repository = "https://github.com/neotales/rs-vaults"
+readme = "README.md"
+
+[features]
+default = []
+
+os = ["dep:keyring", "dep:sha2"]
+keepass = [
+    "dep:neotales-keepass",
+    "dep:keyring",
+    "dep:fs2",
+    "dep:sha2",
+    "dep:tempfile",
+    "dep:serde",
+    "dep:serde_json",
+    "dep:base64",
+]
+age-json = [
+    "dep:neotales-age",
+    "dep:serde",
+    "dep:serde_json",
+    "dep:base64",
+    "dep:uuid",
+    "dep:fs2",
+    "dep:tempfile",
+    "dep:time",
+]
+age-sqlite = [
+    "dep:neotales-age",
+    "dep:rusqlite",
+    "dep:serde",
+    "dep:serde_json",
+    "dep:uuid",
+    "dep:tempfile",
+    "dep:time",
+]
+local-crypto = [
+    "dep:aes-gcm",
+    "dep:aes",
+    "dep:base64",
+    "dep:serde",
+    "dep:serde_json",
+    "dep:tempfile",
+]
+local-json = [
+    "local-crypto",
+    "dep:base64",
+    "dep:fs2",
+    "dep:serde",
+    "dep:serde_json",
+    "dep:tempfile",
+    "dep:time",
+    "dep:uuid",
+]
+crypto = ["dep:neotales-x509", "dep:rcgen", "dep:time", "dep:x509-parser"]
+vault = ["dep:serde", "dep:serde_json", "dep:ureq", "dep:url"]
+infisical = ["dep:serde", "dep:serde_json", "dep:ureq", "dep:url"]
+vaultwarden = [
+    "dep:neotales-exec",
+    "dep:serde",
+    "dep:serde_json",
+    "dep:url",
+    "dep:uuid",
+    "dep:base64",
+    "dep:fs2",
+]
+azure = ["dep:serde", "dep:serde_json", "dep:ureq", "dep:url"]
+azure-cli = ["azure", "dep:neotales-exec"]
+aws = [
+    "dep:serde",
+    "dep:serde_json",
+    "dep:ureq",
+    "dep:url",
+    "dep:base64",
+    "dep:hmac",
+    "dep:sha2",
+    "dep:time",
+]
+aws-cli = ["aws", "dep:neotales-exec"]
+gcp = [
+    "dep:prost",
+    "dep:tonic",
+    "dep:tonic-prost",
+    "dep:tokio",
+    "dep:url",
+    "dep:crc32c",
+]
+
+local = ["os", "keepass", "age-json", "age-sqlite", "local-crypto", "local-json"]
+http = ["vault", "infisical", "azure", "aws"]
+cloud = ["aws", "azure", "gcp"]
+all = ["local", "crypto", "http", "azure-cli", "aws-cli", "vaultwarden", "cloud"]
+
+[dependencies]
+# Core dependencies (always enabled, no provider dependencies)
+neotales-retry = "=0.0.0-alpha.1"
+neotales-resilience = "=0.0.0-alpha.1"
+metrics = "0.24"
+tracing = "0.1"
+percent-encoding = "2"
+zeroize = { version = "1.9.2", features = ["derive"] }
+getrandom = "0.4"
+
+# Optional provider dependencies (strictly gated by features above)
+neotales-age = { version = "=0.0.0-alpha.5", optional = true }
+neotales-exec = { version = "=0.0.0-alpha.3", optional = true }
+neotales-keepass = { version = "=0.0.0-alpha.3", optional = true }
+neotales-x509 = { version = "=0.0.0-alpha.4", optional = true }
+aes = { version = "0.9.4", features = ["zeroize"], optional = true }
+aes-gcm = { version = "0.11", features = ["zeroize"], optional = true }
+base64 = { version = "0.23", optional = true }
+crc32c = { version = "0.6", optional = true }
+fs2 = { version = "0.4", optional = true }
+hmac = { version = "0.13.0", optional = true }
+prost = { version = "0.14", optional = true }
+rcgen = { version = "0.14.10", features = ["zeroize"], optional = true }
+rusqlite = { version = "0.43", features = ["bundled"], optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
+sha2 = { version = "0.11", optional = true }
+tempfile = { version = "3", optional = true }
+time = { version = "0.3", features = ["parsing"], optional = true }
+tokio = { version = "1", features = ["rt", "time", "net"], optional = true }
+tonic = { version = "0.14", features = ["tls-native-roots", "tls-ring"], optional = true }
+tonic-prost = { version = "0.14", optional = true }
+ureq = { version = "3.5", optional = true }
+url = { version = "2.5.9", optional = true }
+uuid = { version = "1", features = ["v7"], optional = true }
+x509-parser = { version = "0.18", optional = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "=3.6.3", default-features = false, features = ["async-io", "async-secret-service", "crypto-rust"], optional = true }
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "=3.6.3", default-features = false, features = ["apple-native"], optional = true }
+[target.'cfg(target_os = "windows")'.dependencies]
+keyring = { version = "=3.6.3", default-features = false, features = ["windows-native"], optional = true }
+
+[dev-dependencies]
+neotales-exec = "=0.0.0-alpha.3"
+tempfile = "3"
+ureq = "3.5"
+base64 = "0.23"
+x509-parser = { version = "0.18", features = ["verify"] }
+testcontainers = { version = "=0.28.0", features = ["blocking"] }
+aes = "0.9.4"
+cbc = { version = "0.2.1", features = ["alloc"] }
+hmac = "0.13.0"
+sha2 = "0.11"
+pbkdf2 = "0.13.0"
+getrandom = { version = "0.4", features = ["sys_rng"] }
+rsa = "0.10"
+
+[[test]]
+name = "core"
+path = "tests/core.rs"
+
+[[test]]
+name = "registry"
+path = "tests/registry.rs"
+
+[[test]]
+name = "os_linux_secret_service"
+path = "tests/os_linux_secret_service.rs"
+required-features = ["os"]
+
+[[test]]
+name = "keepass_kdbx"
+path = "tests/keepass_kdbx.rs"
+required-features = ["keepass"]
+
+[[test]]
+name = "keepass_discovery"
+path = "tests/keepass_discovery.rs"
+required-features = ["keepass"]
+
+[[test]]
+name = "age_json_store"
+path = "tests/age_json_store.rs"
+required-features = ["age-json"]
+
+[[test]]
+name = "age_sqlite_store"
+path = "tests/age_sqlite_store.rs"
+required-features = ["age-sqlite"]
+
+[[test]]
+name = "local_crypto_values"
+path = "tests/local_crypto_values.rs"
+required-features = ["local-crypto"]
+
+[[test]]
+name = "local_json_store"
+path = "tests/local_json_store.rs"
+required-features = ["local-json"]
+
+[[test]]
+name = "crypto"
+path = "tests/crypto.rs"
+required-features = ["crypto", "age-json"]
+
+[[test]]
+name = "vault_http"
+path = "tests/vault_http.rs"
+required-features = ["vault"]
+
+[[test]]
+name = "vault_openbao"
+path = "tests/vault_openbao.rs"
+required-features = ["vault"]
+
+[[test]]
+name = "infisical_http"
+path = "tests/infisical_http.rs"
+required-features = ["infisical"]
+
+[[test]]
+name = "infisical_live"
+path = "tests/infisical_live.rs"
+required-features = ["infisical"]
+
+[[test]]
+name = "vaultwarden_cli"
+path = "tests/vaultwarden_cli.rs"
+required-features = ["vaultwarden"]
+
+[[test]]
+name = "vaultwarden_container"
+path = "tests/vaultwarden_container.rs"
+required-features = ["vaultwarden"]
+
+[[test]]
+name = "azure_config"
+path = "tests/azure_config.rs"
+required-features = ["azure"]
+
+[[test]]
+name = "azure_response"
+path = "tests/azure_response.rs"
+required-features = ["azure"]
+
+[[test]]
+name = "azure_credentials"
+path = "tests/azure_credentials.rs"
+required-features = ["azure"]
+
+[[test]]
+name = "azure_floci"
+path = "tests/azure_floci.rs"
+required-features = ["azure", "local-crypto", "local-json"]
+
+[[test]]
+name = "aws_safety"
+path = "tests/aws_safety.rs"
+required-features = ["aws"]
+
+[[test]]
+name = "aws_credentials"
+path = "tests/aws_credentials.rs"
+required-features = ["aws"]
+
+[[test]]
+name = "aws_floci"
+path = "tests/aws_floci.rs"
+required-features = ["aws", "local-crypto", "local-json"]
+
+[[test]]
+name = "gcp_config"
+path = "tests/gcp_config.rs"
+required-features = ["gcp"]
+
+[[test]]
+name = "gcp_floci"
+path = "tests/gcp_floci.rs"
+required-features = ["gcp", "local-crypto", "local-json"]
+
+[lints.rust]
+unsafe_code = "forbid"
