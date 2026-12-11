@@ -1,0 +1,39 @@
+name: Setup VaelJS
+description: Install the pinned VaelJS CLI and add it to PATH.
+
+runs:
+  using: composite
+  steps:
+    - name: Install vjs
+      shell: bash
+      run: |
+        set -euo pipefail
+        version="v0.0.0-alpha.13"
+        archive="vjs-${version}-linux-amd64.tar.gz"
+        url="https://github.com/neotales/vaeljs/releases/download/${version}/${archive}"
+        expected_sha256="087eb239de58be0d57aeb31c8fbf132c6f4ee3e35838501052a485b193c9d0df"
+
+        tmpdir="$(mktemp -d)"
+        trap 'rm -rf "$tmpdir"' EXIT
+
+        curl -fsSL --retry 3 --retry-delay 2 "$url" -o "$tmpdir/$archive"
+        echo "${expected_sha256}  ${tmpdir}/${archive}" | sha256sum -c -
+
+        install_dir="${RUNNER_TEMP}/vjs/bin"
+        mkdir -p "$install_dir"
+        tar -xzf "$tmpdir/$archive" -C "$tmpdir"
+
+        if [ -f "$tmpdir/vjs" ]; then
+          cp "$tmpdir/vjs" "$install_dir/vjs"
+        else
+          found="$(find "$tmpdir" -maxdepth 3 -type f -name vjs | head -n 1)"
+          if [ -z "$found" ]; then
+            echo "::error::vjs binary not found in ${archive}"
+            exit 1
+          fi
+          cp "$found" "$install_dir/vjs"
+        fi
+
+        chmod +x "$install_dir/vjs"
+        echo "$install_dir" >> "$GITHUB_PATH"
+        "$install_dir/vjs" --version

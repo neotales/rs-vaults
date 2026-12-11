@@ -1,0 +1,57 @@
+import { execSync } from "vael:exec";
+import { readTextFile } from "vael:fs";
+import process from "node:process";
+import { parseToml, type TomlTable } from "./toml.vts";
+
+interface CargoPackage {
+  readonly id?: string;
+  readonly name?: string;
+  readonly rust_version?: string | null;
+}
+
+interface CargoMetadata {
+  readonly workspace_members?: string[];
+  readonly packages?: CargoPackage[];
+}
+
+function main(): number {
+  const manifest = parseToml(readTextFile("Cargo.toml"));
+  const pkgTable = manifest["package"] as TomlTable | undefined;
+  const manifestName = typeof pkgTable?.["name"] === "string" ? pkgTable["name"] : null;
+  const manifestMsrv =
+    typeof pkgTable?.["rust-version"] === "string" ? pkgTable["rust-version"] : null;
+  if (manifestName !== "neotales-vaults" || manifestMsrv !== "1.100") {
+    console.error(
+      `Cargo.toml package=${String(manifestName)} rust-version=${String(manifestMsrv)}; expected neotales-vaults 1.100`,
+    );
+    return 1;
+  }
+
+  const output = execSync(["cargo", "metadata", "--no-deps", "--format-version", "1"], {
+    stdout: "piped",
+    stderr: "piped",
+  });
+  if (!output.success) {
+    console.error("cargo metadata failed");
+    return 1;
+  }
+
+  const data = JSON.parse(output.text()) as CargoMetadata;
+  const members = new Set(data.workspace_members ?? []);
+  const packages = (data.packages ?? []).filter((pkg) => pkg.id !== undefined && members.has(pkg.id));
+  if (packages.length !== 1 || packages[0]?.name !== "neotales-vaults") {
+    console.error("expected single root package neotales-vaults");
+    return 1;
+  }
+
+  const pkg = packages[0]!;
+  console.log(`${pkg.name}: ${String(pkg.rust_version ?? null)}`);
+  if (pkg.rust_version !== "1.100") {
+    console.error("neotales-vaults must declare rust-version 1.100");
+    return 1;
+  }
+
+  return 0;
+}
+
+process.exitCode = main();

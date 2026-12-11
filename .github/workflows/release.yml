@@ -74,31 +74,12 @@ jobs:
         with:
           cache-key: release-version
 
+      - uses: ./.github/actions/setup-vjs
+
       - name: Compare the tag with neotales-vaults version
         env:
           TAG: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import os
-          import sys
-          import json
-          import subprocess
-
-          metadata = json.loads(subprocess.check_output(
-              ["cargo", "metadata", "--no-deps", "--format-version", "1"], text=True
-          ))
-          members = set(metadata["workspace_members"])
-          packages = [p for p in metadata["packages"] if p["id"] in members]
-          if len(packages) != 1:
-              sys.exit(f"expected single package, found {len(packages)}")
-          package = packages[0]
-          tag = os.environ["TAG"]
-          expected = "v" + package["version"]
-          print(f"{package['name']}: {expected}")
-          if tag != expected:
-              sys.exit(f"tag {tag} does not match {expected}")
-          PY
+        run: vjs .github/scripts/check-release-tag.vts
 
   publish:
     name: publish to crates.io

@@ -1,0 +1,63 @@
+import { execSync } from "vael:exec";
+import { readTextFile } from "vael:fs";
+import process from "node:process";
+import { parseToml, type TomlTable } from "./toml.vts";
+
+interface CargoPackage {
+  readonly id?: string;
+  readonly name?: string;
+  readonly version?: string;
+}
+
+interface CargoMetadata {
+  readonly workspace_members?: string[];
+  readonly packages?: CargoPackage[];
+}
+
+function main(): number {
+  const tag = process.env.TAG ?? "";
+  if (!tag) {
+    console.error("TAG environment variable must be set");
+    return 1;
+  }
+
+  const manifest = parseToml(readTextFile("Cargo.toml"));
+  const pkgTable = manifest["package"] as TomlTable | undefined;
+  const manifestVersion = typeof pkgTable?.["version"] === "string" ? pkgTable["version"] : null;
+
+  const output = execSync(["cargo", "metadata", "--no-deps", "--format-version", "1"], {
+    stdout: "piped",
+    stderr: "piped",
+  });
+  if (!output.success) {
+    console.error("cargo metadata failed");
+    return 1;
+  }
+
+  const data = JSON.parse(output.text()) as CargoMetadata;
+  const members = new Set(data.workspace_members ?? []);
+  const packages = (data.packages ?? []).filter((pkg) => pkg.id !== undefined && members.has(pkg.id));
+  if (packages.length !== 1) {
+    console.error(`expected single package, found ${packages.length}`);
+    return 1;
+  }
+
+  const pkg = packages[0]!;
+  if (!pkg.version || pkg.version !== manifestVersion) {
+    console.error(
+      `Cargo.toml version (${String(manifestVersion)}) does not match cargo metadata (${String(pkg.version)})`,
+    );
+    return 1;
+  }
+
+  const expected = `v${pkg.version}`;
+  console.log(`${String(pkg.name)}: ${expected}`);
+  if (tag !== expected) {
+    console.error(`tag ${tag} does not match ${expected}`);
+    return 1;
+  }
+
+  return 0;
+}
+
+process.exitCode = main();

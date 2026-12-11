@@ -1,6 +1,6 @@
 [package]
 name = "neotales-vaults"
-version = "0.0.0-alpha.3"
+version = "0.0.0-alpha.4"
 edition = "2024"
 rust-version = "1.100"
 authors = ["x0craft"]
@@ -101,8 +101,8 @@ all = ["local", "crypto", "http", "azure-cli", "aws-cli", "vaultwarden", "cloud"
 
 [dependencies]
 # Core dependencies (always enabled, no provider dependencies)
-neotales-retry = "=0.0.0-alpha.2"
-neotales-resilience = "=0.0.0-alpha.2"
+neotales-retry = "0.0.0-alpha.2"
+neotales-resilience = "0.0.0-alpha.2"
 metrics = "0.24"
 tracing = "0.1"
 percent-encoding = "2"
@@ -110,10 +110,10 @@ zeroize = { version = "1.9.2", features = ["derive"] }
 getrandom = "0.4"
 
 # Optional provider dependencies (strictly gated by features above)
-neotales-age = { version = "=0.0.0-alpha.6", optional = true }
-neotales-exec = { version = "=0.0.0-alpha.3", optional = true }
-neotales-keepass = { version = "=0.0.0-alpha.6", optional = true }
-neotales-x509 = { version = "=0.0.0-alpha.6", optional = true }
+neotales-age = { version = "0.0.0-alpha.7", optional = true }
+neotales-exec = { version = "0.0.0-alpha.6", optional = true }
+neotales-keepass = { version = "0.0.0-alpha.6", optional = true }
+neotales-x509 = { version = "0.0.0-alpha.7", optional = true }
 aes = { version = "0.9.4", features = ["zeroize"], optional = true }
 aes-gcm = { version = "0.11", features = ["zeroize"], optional = true }
 base64 = { version = "0.23", optional = true }
@@ -144,7 +144,7 @@ keyring = { version = "=3.6.3", default-features = false, features = ["apple-nat
 keyring = { version = "=3.6.3", default-features = false, features = ["windows-native"], optional = true }
 
 [dev-dependencies]
-neotales-exec = "=0.0.0-alpha.3"
+neotales-exec = "0.0.0-alpha.6"
 tempfile = "3"
 ureq = "3.5"
 base64 = "0.23"

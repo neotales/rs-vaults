@@ -86,21 +86,10 @@ jobs:
         with:
           cache-key: msrv
 
+      - uses: ./.github/actions/setup-vjs
+
       - name: Check the declared minimum Rust version
-        run: |
-          set -euo pipefail
-          cargo metadata --no-deps --format-version 1 | python3 -c '
-          import json, sys
-          data = json.load(sys.stdin)
-          members = set(data["workspace_members"])
-          packages = [p for p in data["packages"] if p["id"] in members]
-          if len(packages) != 1 or packages[0]["name"] != "neotales-vaults":
-              sys.exit("expected single root package neotales-vaults")
-          pkg = packages[0]
-          print("{}: {}".format(pkg["name"], pkg.get("rust_version")))
-          if pkg.get("rust_version") != "1.100":
-              sys.exit("neotales-vaults must declare rust-version 1.100")
-          '
+        run: vjs .github/scripts/check-msrv.vts
 
       - name: Test on the minimum supported Rust version
         run: |
